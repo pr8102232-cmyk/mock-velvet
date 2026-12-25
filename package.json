@@ -1,0 +1,17 @@
+{
+  "name": "velvet-luxe",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,client -c cyan,magenta \"npm run dev -w velvet-server\" \"npm run dev -w velvet-client\"",
+    "start": "npm run dev"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "puppeteer-core": "^26.3.0"
+  }
+}
