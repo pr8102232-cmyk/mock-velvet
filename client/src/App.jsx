@@ -432,8 +432,18 @@ export default function App() {
 function Hero({ page }) {
   const videoRef = useRef(null);
   const [ready, setReady] = useState(false);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== "undefined" ? window.matchMedia("(max-width: 768px)").matches : false
+  );
 
-  const videoSrc = assetUrl(page.video);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 768px)");
+    const onChange = (event) => setIsMobile(event.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  const videoSrc = isMobile ? assetUrl("/media/hero-mobile.mp4") : assetUrl(page.video);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -448,10 +458,12 @@ function Hero({ page }) {
       video.play().catch(() => {});
     };
     const fail = () => setReady(false);
+    video.addEventListener("canplay", mark);
     video.addEventListener("loadeddata", mark);
     video.addEventListener("error", fail);
     if (video.readyState >= 2) mark();
     return () => {
+      video.removeEventListener("canplay", mark);
       video.removeEventListener("loadeddata", mark);
       video.removeEventListener("error", fail);
     };
@@ -475,7 +487,7 @@ function Hero({ page }) {
           loop
           playsInline
           autoPlay
-          preload="metadata"
+          preload="auto"
           poster={HERO_POSTER.src}
         />
         <div className="hero__scrim" />
